@@ -3,9 +3,11 @@ using GameOverlay.Windows;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Security.Policy;
 using System.Security.Principal;
 using System.Threading;
 
@@ -45,6 +47,50 @@ namespace CheatCS2
                 ReleaseDC(IntPtr.Zero, hdc);
             }
 
+            ConsoleHelper.Swith.Add("Esp", false);
+            ConsoleHelper.Swith.Add("BoneEsp", true);
+            ConsoleHelper.Swith.Add("LinesEsp", false);
+            ConsoleHelper.Swith.Add("Aim", false);
+
+            while (true)
+            {
+                ConsoleHelper.ConsoleSwith();
+                var keyInfo = Console.ReadKey(true);
+
+                if (keyInfo.Key == ConsoleKey.S)
+                {
+                    ++ConsoleHelper.SelectedIndex;
+                    if (ConsoleHelper.SelectedIndex >= ConsoleHelper.Swith.Count)
+                    {
+                        ConsoleHelper.SelectedIndex = 0;
+                    }
+                    Console.Clear();
+                }
+                else if (keyInfo.Key == ConsoleKey.W)
+                {
+                    --ConsoleHelper.SelectedIndex;
+                    if (ConsoleHelper.SelectedIndex < 0)
+                    {
+                        ConsoleHelper.SelectedIndex = ConsoleHelper.Swith.Count - 1;
+                    }
+                    Console.Clear();
+                }
+                else if (keyInfo.Key == ConsoleKey.Enter)
+                {
+                    string currentKey = ConsoleHelper.Swith.Keys.ElementAt(ConsoleHelper.SelectedIndex);
+                    ConsoleHelper.Swith[currentKey] = !ConsoleHelper.Swith[currentKey];
+                    Console.Clear();
+                }
+                else if (keyInfo.Key == ConsoleKey.Escape)
+                {
+                    break;
+                }
+                else
+                {
+                    Console.Clear();    
+                }
+            }
+
             // 2. Проверка, запущена ли CS2
             if (!isHaveProcess(NameProcess))
             {
@@ -63,7 +109,6 @@ namespace CheatCS2
             };
 
             _window = new GraphicsWindow(0, 0, ScreenWidth, ScreenHeight, gfx)
-
             {
                 FPS = 144,
                 IsTopmost = true,
@@ -86,10 +131,23 @@ namespace CheatCS2
         {
             var gfx = e.Graphics;
             gfx.ClearScene();
-            BoneESP.Render(gfx, _redBrush);
-            // AimBot.Render(gfx, _redBrush);
-            // MathHelper.Render(gfx, _redBrush);
-            // Esp.Render(gfx, _redBrush);
+
+            if (ConsoleHelper.Swith["BoneEsp"] == true)
+            {
+                BoneESP.Render(gfx, _redBrush);
+            }
+            else if (ConsoleHelper.Swith["Aim"] == true)
+            {
+                AimBot.Render(gfx, _redBrush);
+            }
+            else if (ConsoleHelper.Swith["LinesESP"] == true)
+            {
+                LinesESP.Render(gfx, _redBrush);
+            }
+            else if (ConsoleHelper.Swith["Esp"] == true)
+            {
+                Rect2D_ESP.Render(gfx, _redBrush);
+            }
         }
 
         private static bool IsAdmin()

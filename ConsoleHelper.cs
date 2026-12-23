@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -516,5 +517,55 @@ public class ConsoleHelper
         }
         x = Math.Max(0, x);
         y = Math.Max(0, y);
+    }
+
+    public static Dictionary<string, bool> Swith = new Dictionary<string, bool>();
+    public static int SelectedIndex = 0;
+
+    public static void ConsoleSwith()
+    {
+        char selectorBar = '│';
+        int Indentation = 25;
+
+        int CountSwithItem = Swith.Count;
+        if (CountSwithItem == 0)
+        {
+            return;
+        }
+
+        var keys = Swith.Keys.ToList();
+
+        for (int i = 0; i < CountSwithItem; i++)
+        {
+            string name = keys[i];
+            bool state = Swith[name];
+
+            if (i == SelectedIndex)
+            {
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.Write($"{selectorBar}");
+            }
+            else
+            {
+                Console.Write(" ");
+            }
+
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write($" {name}");
+
+            Console.CursorLeft = Indentation;
+
+            if (state)
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine(" Вкл");
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Выкл");
+            }
+        }
+        Console.ForegroundColor = ConsoleColor.White;
     }
 }
