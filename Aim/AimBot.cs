@@ -1,14 +1,10 @@
 ﻿using GameOverlay.Drawing;
 using System;
-using System.Runtime.InteropServices;
 
 namespace CheatCS2
 {
     public class AimBot
     {
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
-
         public static bool TargetIsTeam = false;            // Таргетить тимейтов
         public static bool EnableSmooth = false;            // Вкл плавность касеры
         public static bool AimThroughWalls = false;         // Вкл наводится когда игрок за стеной (не работает)

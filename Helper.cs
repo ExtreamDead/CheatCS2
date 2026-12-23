@@ -1,4 +1,6 @@
 ﻿using GameOverlay.Drawing;
+using System;
+using System.Runtime.InteropServices;
 
 namespace CheatCS2
 {
@@ -36,6 +38,24 @@ namespace CheatCS2
 
     public class Helper
     {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern IntPtr GetStdHandle(int nStdHandle);
+
+        [DllImport("kernel32.dll")]
+        public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+
+        [DllImport("kernel32.dll")]
+        public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetDC(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+
+        [DllImport("gdi32.dll")]
+        public static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
+
         public static void Draw2DRectangle(Graphics gfx, SolidBrush brush, Vector2 center, float width = 50f, float height = 80f)
         {
             float left = center.X - width / 2;

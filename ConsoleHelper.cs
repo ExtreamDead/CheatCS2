@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CheatCS2;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -51,25 +52,15 @@ public class RgbColor
     }
 }
 
-
 public class ConsoleHelper
 {
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern IntPtr GetStdHandle(int nStdHandle);
-
-    [DllImport("kernel32.dll")]
-    private static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
-
-    [DllImport("kernel32.dll")]
-    private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
-
     static ConsoleHelper()
     {
         Console.OutputEncoding = Encoding.UTF8;
-        IntPtr handle = GetStdHandle(-11);
+        IntPtr handle = Helper.GetStdHandle(-11);
         uint mode;
-        if (GetConsoleMode(handle, out mode))
-            SetConsoleMode(handle, mode | 0x0004);
+        if (Helper.GetConsoleMode(handle, out mode))
+            Helper.SetConsoleMode(handle, mode | 0x0004);
     }
 
     // Буквы с OhMyLogo

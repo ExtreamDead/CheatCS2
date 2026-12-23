@@ -1,15 +1,9 @@
 ﻿using GameOverlay.Drawing;
 using GameOverlay.Windows;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Runtime.InteropServices;
-using System.Security.Policy;
 using System.Security.Principal;
-using System.Threading;
 
 namespace CheatCS2
 {
@@ -17,40 +11,30 @@ namespace CheatCS2
     {
         private static GraphicsWindow _window;
         public static SolidBrush _redBrush;
-        private static string versions = "0.0.1";
         private static string NameProcess = "cs2";
 
         public static int ScreenWidth = 1920;
         public static int ScreenHeight = 1200;
 
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetDC(IntPtr hWnd);
-
-        [DllImport("user32.dll")]
-        private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
-
-        [DllImport("gdi32.dll")]
-        private static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
-
         static void Main(string[] args)
         {
-            IntPtr hdc = GetDC(IntPtr.Zero);
+            IntPtr hdc = Helper.GetDC(IntPtr.Zero);
             if (hdc != IntPtr.Zero)
             {
-                int w = GetDeviceCaps(hdc, 118);
-                int h = GetDeviceCaps(hdc, 117);
+                int w = Helper.GetDeviceCaps(hdc, 118);
+                int h = Helper.GetDeviceCaps(hdc, 117);
                 if (w > 0 && h > 0)
                 {
                     ScreenWidth = w;
                     ScreenHeight = h;
                 }
-                ReleaseDC(IntPtr.Zero, hdc);
+                Helper.ReleaseDC(IntPtr.Zero, hdc);
             }
 
-            ConsoleHelper.Swith.Add("Esp", false);
             ConsoleHelper.Swith.Add("BoneEsp", true);
-            ConsoleHelper.Swith.Add("LinesEsp", false);
             ConsoleHelper.Swith.Add("Aim", false);
+            ConsoleHelper.Swith.Add("LinesEsp", false);
+            ConsoleHelper.Swith.Add("Esp", false);
 
             while (true)
             {
@@ -136,15 +120,15 @@ namespace CheatCS2
             {
                 BoneESP.Render(gfx, _redBrush);
             }
-            else if (ConsoleHelper.Swith["Aim"] == true)
+            if (ConsoleHelper.Swith["Aim"] == true)
             {
                 AimBot.Render(gfx, _redBrush);
             }
-            else if (ConsoleHelper.Swith["LinesESP"] == true)
+            if (ConsoleHelper.Swith["LinesEsp"] == true)
             {
                 LinesESP.Render(gfx, _redBrush);
             }
-            else if (ConsoleHelper.Swith["Esp"] == true)
+            if (ConsoleHelper.Swith["Esp"] == true)
             {
                 Rect2D_ESP.Render(gfx, _redBrush);
             }

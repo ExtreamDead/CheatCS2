@@ -174,14 +174,12 @@ namespace CheatCS2
                     throw new Exception("Ресурс не найден.");
                 }
 
-                // Создаем папку, если её нет
                 string dir = Path.GetDirectoryName(outputPath);
                 if (!Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
 
-                // Записываем байты из ресурсов на диск
                 using (FileStream fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
                 {
                     resourceStream.CopyTo(fileStream);
