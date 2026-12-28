@@ -1,6 +1,7 @@
 ﻿using GameOverlay.Drawing;
 using System;
 
+// Эту скотину я не буду оптимизировать
 namespace CheatCS2
 {
     public class AimBot
@@ -11,6 +12,7 @@ namespace CheatCS2
         public static float FOV = 360f;                     // Радиус в котором будут убиватся игроки
         public static float Smooth = 5.0f;                  // если EnableSmooth вкл, плавность поворота камеры
         public static int TargetBone = 1;                   // Место куда будет проводится стрельба
+        public static bool AutoFire = false;
 
         // Не является настройкой   
         private static int SelectTargetBone = 0;
@@ -115,22 +117,7 @@ namespace CheatCS2
                     continue;
                 }
 
-                Vector3 playerPosition = Memory.Read<Vector3>(sceneNode + offsets.m_vecAbsOrigin);
-
-                // Можно вынести
-                if (TargetBone == 1) // Голова
-                    SelectTargetBone = offsets.BONE_HEAD;
-                else if (TargetBone == 2) // Шея
-                    SelectTargetBone = offsets.BONE_NECK;
-                else if (TargetBone == 3) // Грудь
-                    SelectTargetBone = offsets.BONE_CHEST;
-                else if (TargetBone == 4) // Живот
-                    SelectTargetBone = offsets.BONE_SPINE;
-                else if (TargetBone == 5) // Таз
-                    SelectTargetBone = offsets.BONE_PELVIS;
-                //
-
-                Vector3 targetPos = Memory.Read<Vector3>(boneMatrix + SelectTargetBone * 32);
+                Vector3 targetPos = Memory.Read<Vector3>(boneMatrix + targetBone() * 32);
 
                 if (!EnableSmooth)
                 {
@@ -196,7 +183,6 @@ namespace CheatCS2
                 finalPitch = targetPitch;
                 finalYaw = targetYaw;
             }
-            //
 
             if (finalPitch > 89f)
             {
@@ -206,6 +192,7 @@ namespace CheatCS2
             {
                 finalPitch = -89f;
             }
+            //
 
             float _finalYaw = NormalizeAngle(finalYaw);
 
@@ -223,6 +210,25 @@ namespace CheatCS2
                 angle += 360f;
             }
             return angle;
+        }
+
+        private static int targetBone()
+        {
+            switch (TargetBone)
+            {
+                case 1:
+                    return offsets.BONE_HEAD;
+                case 2:
+                    return offsets.BONE_NECK;
+                case 3:
+                    return offsets.BONE_CHEST;
+                case 4:
+                    return offsets.BONE_SPINE;
+                case 5:
+                    return offsets.BONE_PELVIS;
+                default:
+                    return offsets.BONE_HEAD;
+            }
         }
 
         public static float DeltaAngle(float target, float current) // Угол дельта
@@ -257,5 +263,32 @@ namespace CheatCS2
                 Z = currentPos.Z + velocity.Z * time
             };
         }
+
+        public static Vector3 OptimalGoal(/* Наверное стоит указать камеру */)
+        {
+            Vector3 goal = new Vector3();
+            return goal;
+        }
+
+        private static void AntiRecoil()
+        {
+
+        }
+
+        public static readonly string[] BONE_NAMES = new string[]
+        {
+            "Голова",
+            "Шея",
+            "Грудь",
+            "Таз",
+            "Авто"
+        };
+
+        public static readonly string[] PRIORITY_NAMES = new string[]
+        {
+            "Distance",     // Дистанция
+            "Health",       // Здаровье
+            "Threat"        // Угроза
+        };
     }
 }

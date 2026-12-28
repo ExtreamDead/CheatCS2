@@ -43,6 +43,9 @@ namespace CheatCS2
         public static int m_pGameSceneNode = 0x330;               // Указатель — нода графической сцены, необходима для отрисовки и получения костей скелета
         public static int m_entitySpottedState = 0x1F78;          // Структура EntitySpottedState_t — состояние видимости сущности на радаре и для других игроков
         public static int m_pAimPunchServices = 0x1598;           // Указатель/структура сервисов отдачи
+        public static int m_pCollision = 0x340;
+        public static int m_vecMins = 0x40;
+        public static int m_vecMaxs = 0x4C;
 
         // =========================================================================
         // Вложенные структуры
@@ -60,29 +63,24 @@ namespace CheatCS2
         public static int m_vecAbsOrigin = 0xC8;                  // Vector3 — абсолютная позиция отрисовки объекта
         public static int m_modelState = 0x140;                   // Указатель — структура внутри GameSceneNode, ведущая к массиву костей
 
-        // • Голова и позвоночник
         public static int BONE_PELVIS = 2;                         // Таз (Основание скелета)   
         public static int BONE_SPINE = 3;                          // Живот / Нижняя часть позвоночника
         public static int BONE_CHEST = 4;                          // Грудь / Верхняя часть позвоночника
         public static int BONE_NECK = 6;                           // Шея
         public static int BONE_HEAD = 7;                           // Голова
 
-        // • Левая рука
         public static int BONE_L_SHOULDER = 9;                     // Левое плечо
         public static int BONE_L_ELBOW = 10;                       // Левый локоть
         public static int BONE_L_HAND = 11;                        // Левая кисть
 
-        // • Правая рука
         public static int BONE_R_SHOULDER = 13;                    // Правое плечо
         public static int BONE_R_ELBOW = 14;                       // Правый локоть
         public static int BONE_R_HAND = 24;                        // Правая кисть
 
-        // • Левая нога
         public static int BONE_L_HIP = 20;                         // Левое бедро
         public static int BONE_L_KNEE = 21;                        // Левый колено
         public static int BONE_L_FOOT = 22;                        // Левая стопа
 
-        // • Правая нога
         public static int BONE_R_HIP = 17;                         // Правое бедро
         public static int BONE_R_KNEE = 18;                        // Правое колено
         public static int BONE_R_FOOT = 19;                        // Правая стопа
@@ -98,67 +96,31 @@ namespace CheatCS2
 
         public static readonly int[] BoneConnections =
         {
-            BONE_PELVIS, BONE_SPINE,                // Готов
-            BONE_SPINE, BONE_CHEST,                 // Готов
-            BONE_CHEST, BONE_NECK,                  // Готов
-            BONE_NECK, BONE_HEAD,                   // Готов
+            BONE_PELVIS, BONE_SPINE,              
+            BONE_SPINE, BONE_CHEST,        
+            BONE_CHEST, BONE_NECK,      
+            BONE_NECK, BONE_HEAD,       
 
-            BONE_NECK, BONE_L_SHOULDER,             // Готов
-            BONE_L_SHOULDER, BONE_L_ELBOW,          // Готов
-            BONE_L_ELBOW, BONE_L_HAND,              // Готов
+            BONE_NECK, BONE_L_SHOULDER,       
+            BONE_L_SHOULDER, BONE_L_ELBOW,  
+            BONE_L_ELBOW, BONE_L_HAND,     
 
-            BONE_NECK, BONE_R_SHOULDER,             // Готов
-            BONE_R_SHOULDER, BONE_R_ELBOW,          // Готов
-            BONE_R_ELBOW, BONE_R_HAND,              // Готов
+            BONE_NECK, BONE_R_SHOULDER, 
+            BONE_R_SHOULDER, BONE_R_ELBOW,    
+            BONE_R_ELBOW, BONE_R_HAND,          
 
-            BONE_PELVIS, BONE_L_HIP,                // Готов
-            BONE_L_HIP, BONE_L_KNEE,                // Готов
-            BONE_L_KNEE, BONE_L_FOOT,               // Готов
+            BONE_PELVIS, BONE_L_HIP,         
+            BONE_L_HIP, BONE_L_KNEE,        
+            BONE_L_KNEE, BONE_L_FOOT,    
 
-            BONE_PELVIS, BONE_R_HIP,                // Готов
-            BONE_R_HIP, BONE_R_KNEE,                // Готов
-            BONE_R_KNEE, BONE_R_FOOT                // Готов
+            BONE_PELVIS, BONE_R_HIP,        
+            BONE_R_HIP, BONE_R_KNEE,         
+            BONE_R_KNEE, BONE_R_FOOT        
         }; 
 
         public static void UpdateOffsets()
         {
-            bool DownloadDumper = false;
-            string DefaultNameDumper = "cs2-dumper.exe";
-            string DefaultDir = @"C:\Program Files\Dumper_CS2";
-            string DefaultPathDumper = Path.Combine(DefaultDir, DefaultNameDumper);
-            string ArgumentStart = "-o \"E:\\dumper_output\" -f json";
 
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
-            // Если файла нет
-            if (!File.Exists(DefaultPathDumper))
-            {
-                if (DownloadDumper)
-                {
-                    ExtractDumper(DefaultDir);
-                }
-                else
-                {
-                    // Код чтобы посмотреть офсеты через гитхаб
-                }
-            }
-            else
-            {
-                try
-                {
-                    ProcessStartInfo startInfo = new ProcessStartInfo
-                    {
-                        FileName = DefaultPathDumper,
-                        Arguments = ArgumentStart,
-                        UseShellExecute = true
-                    };
-                    Process.Start(startInfo);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Не удалось запустить дампер: {ex.Message}");
-                }
-            }
         }
 
         public static void ExtractDumper(string outputPath)

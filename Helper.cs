@@ -36,6 +36,43 @@ namespace CheatCS2
         }
     }
 
+    public struct CustomColor
+    {
+        public int r;
+        public int g;
+        public int b;
+        public int a;
+
+        public CustomColor(int r, int g, int b, int a = 255)
+        {
+            this.r = r;
+            this.g = g;
+            this.b = b;
+            this.a = a;
+        }
+
+        public static CustomColor Red => new CustomColor(255, 0, 0);
+        public static CustomColor Green => new CustomColor(0, 255, 0);
+        public static CustomColor Blue => new CustomColor(0, 0, 255);
+        public static CustomColor Yellow => new CustomColor(255, 255, 0);
+        public static CustomColor Magenta => new CustomColor(255, 0, 255);
+        public static CustomColor White => new CustomColor(255, 255, 255);
+        public static CustomColor Cyan => new CustomColor(0, 255, 255);
+        public static CustomColor Orange => new CustomColor(255, 128, 0);
+        public static CustomColor Purple => new CustomColor(128, 0, 255);
+        public static CustomColor Gray => new CustomColor(128, 128, 128);
+
+        public static implicit operator Color(CustomColor c)
+        {
+            return new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f);
+        }
+
+        public override string ToString()
+        {
+            return $"{r}, {g}, {b}, {a}";
+        }
+    }
+
     public class Helper
     {
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -56,7 +93,7 @@ namespace CheatCS2
         [DllImport("gdi32.dll")]
         public static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
 
-        public static void Draw2DRectangle(Graphics gfx, SolidBrush brush, Vector2 center, float width = 50f, float height = 80f)
+        public static void Draw2DBox(Graphics gfx, SolidBrush brush, Vector2 center, float width = 50f, float height = 80f)
         {
             float left = center.X - width / 2;
             float top = center.Y - height / 2;
@@ -65,6 +102,51 @@ namespace CheatCS2
 
             gfx.DrawRectangle(brush, left, top, right, bottom, 2f);
         }
+
+        public static void Draw3DBox(Graphics gfx, SolidBrush brush, ViewMatrix viewMatrix, Vector3 feetPos, float width = 35f, float height = 74f, float stroke = 2f)
+        {
+            float halfW = width / 2f;
+            Vector3[] corners3D = new Vector3[8]
+            {
+                // Низ
+                new Vector3 { X = feetPos.X - halfW, Y = feetPos.Y - halfW, Z = feetPos.Z },
+                new Vector3 { X = feetPos.X + halfW, Y = feetPos.Y - halfW, Z = feetPos.Z },
+                new Vector3 { X = feetPos.X + halfW, Y = feetPos.Y + halfW, Z = feetPos.Z },
+                new Vector3 { X = feetPos.X - halfW, Y = feetPos.Y + halfW, Z = feetPos.Z },
+
+                // Верх
+                new Vector3 { X = feetPos.X - halfW, Y = feetPos.Y - halfW, Z = feetPos.Z + height },
+                new Vector3 { X = feetPos.X + halfW, Y = feetPos.Y - halfW, Z = feetPos.Z + height },
+                new Vector3 { X = feetPos.X + halfW, Y = feetPos.Y + halfW, Z = feetPos.Z + height },
+                new Vector3 { X = feetPos.X - halfW, Y = feetPos.Y + halfW, Z = feetPos.Z + height }
+            };
+
+            Vector2[] corners2D = new Vector2[8];
+            for (int i = 0; i < 8; i++)
+            {
+                corners2D[i] = WorldToScreen(viewMatrix, corners3D[i], Program.ScreenWidth, Program.ScreenHeight);
+
+                if (corners2D[i].X == -1 || corners2D[i].Y == -1)
+                {
+                    return;
+                }
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                int next = (i + 1) % 4;
+
+                // Низ
+                gfx.DrawLine(brush, corners2D[i].X, corners2D[i].Y, corners2D[next].X, corners2D[next].Y, stroke);
+
+                // Верх
+                gfx.DrawLine(brush, corners2D[i + 4].X, corners2D[i + 4].Y, corners2D[next + 4].X, corners2D[next + 4].Y, stroke);
+
+                // Боки
+                gfx.DrawLine(brush, corners2D[i].X, corners2D[i].Y, corners2D[i + 4].X, corners2D[i + 4].Y, stroke);
+            }
+        }
+
 
         public static Vector2 WorldToScreen(ViewMatrix matrix, Vector3 pos, int screenWidth = 1920, int screenHeight = 1200)
         {

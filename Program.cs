@@ -16,6 +16,10 @@ namespace CheatCS2
         public static int ScreenWidth = 1920;
         public static int ScreenHeight = 1200;
 
+        // Лучше включать
+        public static bool TestOptimisation = true;
+        private static int ColorIndex = 6;
+
         static void Main(string[] args)
         {
             IntPtr hdc = Helper.GetDC(IntPtr.Zero);
@@ -32,9 +36,10 @@ namespace CheatCS2
             }
 
             ConsoleHelper.Swith.Add("BoneEsp", true);
-            ConsoleHelper.Swith.Add("Aim", false);
+            ConsoleHelper.Swith.Add("Aim", true);
             ConsoleHelper.Swith.Add("LinesEsp", false);
             ConsoleHelper.Swith.Add("Esp", false);
+            ConsoleHelper.Swith.Add("Test", false);
 
             while (true)
             {
@@ -74,33 +79,55 @@ namespace CheatCS2
                     Console.Clear();    
                 }
             }
+            Console.Clear();
 
-            // 2. Проверка, запущена ли CS2
             if (!isHaveProcess(NameProcess))
             {
-                Console.WriteLine("кс2 не запущена!");
+                Console.WriteLine("кс2 не запущен!");
                 Console.ReadKey();
                 return;
             }
 
             Memory.Start();
 
-            var gfx = new Graphics()
-            {
-                MeasureFPS = true,
-                PerPrimitiveAntiAliasing = true,
-                TextAntiAliasing = true
-            };
+            Graphics gfx;
 
-            _window = new GraphicsWindow(0, 0, ScreenWidth, ScreenHeight, gfx)
+            if (TestOptimisation)
             {
-                FPS = 144,
-                IsTopmost = true,
-                IsVisible = true
-            };
+                gfx = new Graphics()
+                {
+                    MeasureFPS = false,
+                    PerPrimitiveAntiAliasing = false,
+                    TextAntiAliasing = false
+                };
+
+                _window = new GraphicsWindow(0, 0, ScreenWidth, ScreenHeight, gfx)
+                {
+                    FPS = 60,
+                    IsTopmost = true,
+                    IsVisible = true
+                };
+            }
+            else
+            {
+                gfx = new Graphics()
+                {
+                    MeasureFPS = true,
+                    PerPrimitiveAntiAliasing = true,
+                    TextAntiAliasing = true
+                };
+
+                _window = new GraphicsWindow(0, 0, ScreenWidth, ScreenHeight, gfx)
+                {
+                    FPS = 144,
+                    IsTopmost = true,
+                    IsVisible = true
+                };
+            }
 
             _window.SetupGraphics += Window_SetupGraphics;
             _window.DrawGraphics += Window_DrawGraphics;
+            _window.DestroyGraphics += Window_DestroyGraphics;
 
             _window.Create();
             _window.Join();
@@ -108,13 +135,21 @@ namespace CheatCS2
 
         private static void Window_SetupGraphics(object sender, SetupGraphicsEventArgs e)
         {
-            _redBrush = e.Graphics.CreateSolidBrush(255, 0, 0); 
+            _redBrush = e.Graphics.CreateSolidBrush(Settings.chamsColors[ColorIndex]);
+            var gfx = e.Graphics;
+            VersionPanel.Init(gfx);
+        }
+
+        private static void Window_DestroyGraphics(object sender, DestroyGraphicsEventArgs e)
+        {
+            VersionPanel.Dispose(); 
         }
 
         private static void Window_DrawGraphics(object sender, DrawGraphicsEventArgs e)
         {
             var gfx = e.Graphics;
             gfx.ClearScene();
+            EntityManager.UpdateEntities();
 
             if (ConsoleHelper.Swith["BoneEsp"] == true)
             {
@@ -132,6 +167,10 @@ namespace CheatCS2
             {
                 Rect2D_ESP.Render(gfx, _redBrush);
             }
+            if (ConsoleHelper.Swith["Test"] == true)
+            {
+                Rect3D_ESP.Render(gfx, _redBrush);
+            }
         }
 
         private static bool IsAdmin()
@@ -139,14 +178,7 @@ namespace CheatCS2
             using (var identity = WindowsIdentity.GetCurrent())
             {
                 var principal = new WindowsPrincipal(identity);
-                if (principal.IsInRole(WindowsBuiltInRole.Administrator))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return principal.IsInRole(WindowsBuiltInRole.Administrator);
             }
         }
 
